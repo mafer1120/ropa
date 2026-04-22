@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GLAM | Fashion Strategy Intelligence</title>
+    
+    <!-- Tipografías de Lujo -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,700;1,900&family=Inter:wght@100;300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #050505;
+            --text: #ffffff;
+            --accent: #d4af37;
+            --glass: rgba(15, 15, 15, 0.95);
+            --transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- CURSOR PERSONALIZADO (Solo PC) --- */
+        #cursor { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; position: fixed; pointer-events: none; z-index: 10000; }
+        #cursor-follower { width: 35px; height: 35px; border: 1px solid var(--accent); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transition: transform 0.15s ease; }
+
+        @media (hover: none) {
+            #cursor, #cursor-follower { display: none; }
+        }
+
+        /* --- NAVEGACIÓN --- */
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 25px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; mix-blend-mode: difference;
+        }
+        .nav-brand { font-family: 'Bodoni Moda'; font-weight: 900; font-size: 1.8rem; letter-spacing: -1px; }
+
+        /* --- SECCIÓN HERO --- */
+        .hero {
+            height: 100vh; display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden; background: #000;
+        }
+        .hero-img {
+            position: absolute; width: 100%; height: 100%; object-fit: cover;
+            opacity: 0.4; filter: grayscale(1);
+        }
+        .hero-title {
+            font-family: 'Bodoni Moda', serif; 
+            font-size: clamp(4rem, 20vw, 15rem);
+            z-index: 1; line-height: 0.8; text-align: center; font-weight: 900;
+        }
+
+        /* --- ESTRATEGIA (RESPONSIVE) --- */
+        .strategy-grid { display: flex; flex-direction: column; background: #fff; color: #000; }
+        
+        @media (min-width: 900px) {
+            .strategy-grid { flex-direction: row; min-height: 100vh; }
+            .strategy-image, .strategy-content { flex: 1; }
+            .strategy-image { position: sticky; top: 0; height: 100vh; }
+        }
+
+        .strategy-image { width: 100%; height: 50vh; overflow: hidden; }
+        .strategy-image img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .strategy-content { padding: 60px 30px; display: flex; flex-direction: column; justify-content: center; }
+        @media (min-width: 900px) { .strategy-content { padding: 10% 8%; } }
+
+        .tag { color: var(--accent); font-weight: 800; font-size: 0.7rem; letter-spacing: 4px; margin-bottom: 20px; text-transform: uppercase; }
+        .strategy-content h2 { font-family: 'Bodoni Moda'; font-size: clamp(2.2rem, 7vw, 4rem); margin-bottom: 30px; font-style: italic; line-height: 1; }
+        .strategy-content p { font-size: 1.05rem; line-height: 1.8; color: #333; margin-bottom: 40px; font-weight: 300; }
+
+        /* --- BOTONES --- */
+        .btn-lujo {
+            padding: 20px 40px; background: #000; color: #fff; border: none;
+            font-size: 0.75rem; letter-spacing: 4px; font-weight: 800;
+            cursor: pointer; transition: var(--transition); align-self: flex-start;
+        }
+        .btn-lujo:hover { background: var(--accent); color: #000; }
+
+        /* --- CHATBOT UI --- */
+        #chat-trigger {
+            position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px;
+            background: #fff; color: #000; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 2000; box-shadow: 0 15px 35px rgba(0,0,0,0.4); font-size: 1.4rem;
+            transition: var(--transition);
+        }
+        #chat-trigger:active { transform: scale(0.9); }
+
+        #chat-window {
+            position: fixed; bottom: 110px; right: 20px; 
+            width: calc(100% - 40px); max-width: 420px; height: 70vh;
+            background: var(--glass); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 30px;
+            display: none; flex-direction: column; z-index: 2000; overflow: hidden;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+        }
+
+        .chat-header { padding: 25px; background: rgba(255,255,255,0.03); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .chat-msgs { flex: 1; padding: 25px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
+        
+        .msg { padding: 15px 20px; border-radius: 22px; font-size: 0.95rem; line-height: 1.5; max-width: 85%; }
+        .bot { background: rgba(255,255,255,0.08); color: white; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .user { background: var(--accent); color: #000; align-self: flex-end; border-bottom-right-radius: 2px; font-weight: 600; }
+
+        .chat-input { padding: 25px; display: flex; gap: 15px; background: rgba(0,0,0,0.4); align-items: center; }
+        .chat-input input { background: transparent; border: none; color: white; flex: 1; outline: none; font-size: 1rem; font-family: 'Inter'; }
+
+        #loader { padding: 0 25px 15px; font-size: 0.65rem; color: var(--accent); letter-spacing: 2px; display: none; font-weight: bold; }
+
+        @media (max-width: 600px) {
+            #chat-window { height: 75vh; bottom: 100px; right: 10px; width: calc(100% - 20px); }
+            .nav-brand { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-follower"></div>
+
+<nav>
+    <div class="nav-brand">GLAM / ARCHIVE</div>
+    <div style="font-size: 0.6rem; letter-spacing: 3px; font-weight: 800; opacity: 0.6;">INSIGHTS UNIT</div>
+</nav>
+
+<section class="hero">
+    <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?q=80&w=1974" class="hero-img">
+    <h1 class="hero-title">STRATEGY</h1>
+</section>
+
+<section class="strategy-grid">
+    <div class="strategy-image">
+        <img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?q=80&w=2070" alt="Moda">
+    </div>
+    <div class="strategy-content">
+        <span class="tag">Inditex Corporate Analysis</span>
+        <h2>La Metodología de Bershka</h2>
+        <p>
+            Desde la segmentación precisa entre Bershka (17-27 años) y BSK (14-17 años), hasta la creación de 4,000 productos anuales. Analizamos el concepto "Style Life" donde la música y la iluminación definen la compra.
+        </p>
+        <button onclick="toggleChat()" class="btn-lujo">CONSULTAR IA</button>
+    </div>
+</section>
+
+<!-- BOTÓN CHAT -->
+<div id="chat-trigger" onclick="toggleChat()">
+    <i class="fa-solid fa-shirt"></i>
+</div>
+
+<!-- VENTANA CHAT -->
+<div id="chat-window">
+    <div class="chat-header">
+        <span style="font-family: 'Bodoni Moda'; letter-spacing: 2px; font-weight: bold;">GLAM CONCIERGE</span>
+        <i class="fa-solid fa-xmark" onclick="toggleChat()" style="cursor: pointer; opacity: 0.5;"></i>
+    </div>
+    <div class="chat-msgs" id="chat-msgs">
+        <div class="msg bot">Bonjour. Soy la consultora especializada de GLAM. Mi conocimiento se limita estrictamente a la moda, marcas y la estrategia técnica de Inditex/Bershka. ¿Qué desea analizar hoy?</div>
+    </div>
+    <div id="loader"><i class="fa-solid fa-circle-notch fa-spin"></i> PROCESANDO ARCHIVO TEXTIL...</div>
+    <div class="chat-input">
+        <input type="text" id="chat-in" placeholder="Pregunte sobre moda o Bershka..." onkeypress="if(event.key==='Enter') callGroq()">
+        <button onclick="callGroq()" style="background: none; border: none; color: var(--accent); cursor: pointer; padding: 5px;">
+            <i class="fa-solid fa-paper-plane"></i>
+        </button>
+    </div>
+</div>
+
+<script>
+    // Cursor (Solo Desktop)
+    const cursor = document.getElementById('cursor');
+    const follower = document.getElementById('cursor-follower');
+    if (window.matchMedia("(hover: hover)").matches) {
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            follower.style.left = (e.clientX - 17) + 'px';
+            follower.style.top = (e.clientY - 17) + 'px';
+        });
+    }
+
+    // Configuración API
+    const API_KEY = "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";
+    const API_URL = "https://api.groq.com/openai/v1/chat/completions";
+
+    const SYSTEM_PROMPT = `
+    Eres la consultora experta de GLAM. Tu conocimiento es EXCLUSIVO sobre:
+    1. MODA Y ROPA: Cortes, textiles, tendencias.
+    2. ESTRATEGIA BERSHKA: Segmentación (Bershka 17-27 / BSK 14-17), equipo de 50+ diseñadores, 4000 productos/año, concepto tienda 'Style Life' (iluminación dramática, música DJ, estilo club).
+    3. INDITEX: Naming exótico (Bershka/Ruso, Zara/Árabe, Oysho/Japonés).
+    
+    REGLA DE ORO:
+    - Si te preguntan sobre temas ajenos a la moda, marcas o estrategia de Inditex (cocina, política, deportes, etc.), responde cordialmente:
+    "Lo lamento, como consultora de GLAM, mi especialidad se limita exclusivamente al universo de la moda y la estrategia textil de alto nivel. No puedo asistirle en otros temas. ¿Desea analizar alguna marca o silueta?"
+    
+    Tono: Sofisticado, técnico, breve.
+    `;
+
+    function toggleChat() {
+        const win = document.getElementById('chat-window');
+        const isVisible = win.style.display === 'flex';
+        win.style.display = isVisible ? 'none' : 'flex';
+        if(!isVisible) document.getElementById('chat-in').focus();
+    }
+
+    async function callGroq() {
+        const input = document.getElementById('chat-in');
+        const text = input.value.trim();
+        if(!text) return;
+
+        addMsg(text, 'user');
+        input.value = '';
+        document.getElementById('loader').style.display = 'block';
+
+        try {
+            const res = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Authorization": `Bearer ${API_KEY}`, "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    model: "llama-3.3-70b-versatile",
+                    messages: [
+                        { role: "system", content: SYSTEM_PROMPT },
+                        { role: "user", content: text }
+                    ],
+                    temperature: 0.3
+                })
+            });
+
+            const data = await res.json();
+            addMsg(data.choices[0].message.content, 'bot');
+        } catch (e) {
+            addMsg("Error de conexión con el atelier.", "bot");
+        } finally {
+            document.getElementById('loader').style.display = 'none';
+        }
+    }
+
+    function addMsg(t, s) {
+        const d = document.createElement('div');
+        d.className = `msg ${s}`;
+        d.innerText = t;
+        const box = document.getElementById('chat-msgs');
+        box.appendChild(d);
+        box.scrollTop = box.scrollHeight;
+    }
+</script>
+
+</body>
+</html>
